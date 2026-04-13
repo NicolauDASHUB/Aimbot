@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>NCL PANEL</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700;900&family=Share+Tech+Mono&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:rgba(0,0,0,0);}
+html,body{min-height:100vh;background:#05060f;color:#fff;font-family:'Exo 2',sans-serif;overflow-x:hidden;}
+
+/* ── BG ── */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -5%,rgba(160,0,255,0.12) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 100% 100%,rgba(0,180,255,0.06) 0%,transparent 55%);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(160,0,255,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(160,0,255,0.04) 1px,transparent 1px);
+  background-size:26px 26px;}
+
+/* ── SCREENS ── */
+.sc{display:none;min-height:100vh;width:100%;position:relative;z-index:1;
+    align-items:center;justify-content:center;padding:20px;flex-direction:column;}
+.sc.on{display:flex;}
+
+/* ════════════ LOGIN ════════════ */
+.lbox{max-width:440px;width:100%;background:linear-gradient(145deg,#0b0c1e,#0e0f22);
+      border:1px solid rgba(160,0,255,0.4);border-radius:22px;
+      padding:38px 26px 30px;position:relative;overflow:hidden;
+      box-shadow:0 0 80px rgba(160,0,255,0.15),0 30px 80px rgba(0,0,0,0.8);}
+
+/* animated border glow */
+.lbox::before{content:'';position:absolute;inset:-1px;border-radius:22px;
+  background:linear-gradient(135deg,rgba(160,0,255,0.5),transparent 40%,rgba(255,0,200,0.4),transparent 70%,rgba(160,0,255,0.5));
+  background-size:300% 300%;animation:bglow 4s linear infinite;z-index:-1;}
+@keyframes bglow{0%{background-position:0% 0%}50%{background-position:100% 100%}100%{background-position:0% 0%}}
+
+.lbox-inner{position:relative;z-index:1;}
+
+.ltopbar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:22px 22px 0 0;
+         background:linear-gradient(90deg,transparent,#a000ff,#ff00cc,#a000ff,transparent);
+         background-size:200%;animation:scan 2.5s linear infinite;}
+@keyframes scan{0%{background-position:-100%}100%{background-position:200%}}
+
+/* corner brackets */
+.cor{position:absolute;width:16px;height:16px;border-color:rgba(160,0,255,0.6);border-style:solid;}
+.cor-tl{top:10px;left:10px;border-width:2px 0 0 2px;}
+.cor-tr{top:10px;right:10px;border-width:2px 2px 0 0;}
+.cor-bl{bottom:10px;left:10px;border-width:0 0 2px 2px;}
+.cor-br{bottom:10px;right:10px;border-width:0 2px 2px 0;}
+
+/* logo */
+.lhead{text-align:center;margin-bottom:26px;}
+.lico{font-size:3.2rem;display:block;margin-bottom:12px;
+      filter:drop-shadow(0 0 12px rgba(160,0,255,0.8));
+      animation:flt 3s ease-in-out infinite;}
+@keyframes flt{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.ltitle{font-family:'Rajdhani',sans-serif;font-size:2.2rem;font-weight:900;letter-spacing:5px;
+        background:linear-gradient(135deg,#a000ff,#ff00cc,#6600ff);background-size:200%;
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+        animation:scan 3s linear infinite;margin-bottom:4px;}
+.lsub{font-family:'Share Tech Mono',monospace;font-size:0.62rem;
+      color:rgba(255,255,255,0.25);letter-spacing:3px;}
+
+/* security row */
+.sec-row{display:flex;gap:6px;justify-content:center;margin-bottom:22px;flex-wrap:wrap;}
+.sbadge{display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:6px;
+        font-family:'Share Tech Mono',monospace;font-size:0.58rem;letter-spacing:1px;}
+.sb1{background:rgba(0,255,136,0.07);border:1px solid rgba(0,255,136,0.2);color:#00ff88;}
+.sb2{background:rgba(0,200,255,0.07);border:1px solid rgba(0,200,255,0.2);color:#00d4ff;}
+.sb3{background:rgba(160,0,255,0.07);border:1px solid rgba(160,0,255,0.25);color:#cc66ff;}
+.sb4{background:rgba(255,210,0,0.07);border:1px solid rgba(255,210,0,0.2);color:#ffd200;}
+.sbdot{width:5px;height:5px;border-radius:50%;background:currentColor;animation:blk 1.2s infinite;}
+@keyframes blk{0%,100%{opacity:1}50%{opacity:0.1}}
+
+/* fields */
+.fld{margin-bottom:14px;}
+.fld label{display:block;font-size:0.63rem;font-weight:600;letter-spacing:2px;
+           text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:6px;}
+.fld input{width:100%;padding:14px 16px;background:rgba(160,0,255,0.06);
+           border:1px solid rgba(160,0,255,0.25);border-radius:10px;
+           color:#fff;font-family:'Share Tech Mono',monospace;font-size:0.95rem;outline:none;
+           transition:border-color 0.2s,box-shadow 0.2s;}
+.fld input:focus{border-color:#a000ff;box-shadow:0 0 0 3px rgba(160,0,255,0.12);}
+.fld input::placeholder{color:rgba(255,255,255,0.12);}
+
+.pw-hint{text-align:center;font-family:'Share Tech Mono',monospace;font-size:0.6rem;
+         color:rgba(255,255,255,0.18);margin-bottom:16px;letter-spacing:1px;}
+.pw-hint b{color:rgba(160,0,255,0.5);}
+
+/* login button */
+.btn-enter{width:100%;padding:16px;border-radius:12px;cursor:pointer;
+           font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:900;
+           letter-spacing:5px;text-transform:uppercase;transition:all 0.25s;
+           background:linear-gradient(135deg,#280060,#5500bb);
+           border:1px solid rgba(160,0,255,0.6);color:#fff;
+           box-shadow:0 4px 24px rgba(160,0,255,0.25);}
+.btn-enter:active{transform:scale(0.97);}
+
+.lerr{background:rgba(255,34,68,0.08);border:1px solid rgba(255,34,68,0.3);
+      border-radius:8px;padding:10px;font-family:'Share Tech Mono',monospace;
+      font-size:0.7rem;color:#ff4466;text-align:center;display:none;margin-top:10px;}
+.lerr.on{display:block;}
+
+.cred-link{text-align:center;margin-top:14px;font-family:'Share Tech Mono',monospace;
+           font-size:0.62rem;color:rgba(255,255,255,0.18);cursor:pointer;letter-spacing:1px;}
+.cred-link span{color:rgba(160,0,255,0.7);text-decoration:underline;}
+
+/* ════════════ CREDITS MODAL ════════════ */
+.mov{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);
+     z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.mov.on{display:flex;}
+.mbox{max-width:340px;width:100%;background:linear-gradient(145deg,#0b0c1e,#0e0f22);
+      border:1px solid rgba(160,0,255,0.4);border-radius:18px;padding:28px 22px;
+      box-shadow:0 0 40px rgba(160,0,255,0.2);
+      animation:popIn 0.3s cubic-bezier(0.16,1,0.3,1);}
+@keyframes popIn{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}
+.mtitle{font-family:'Rajdhani',sans-serif;font-size:1.3rem;font-weight:900;
+        letter-spacing:3px;color:#cc66ff;text-align:center;margin-bottom:18px;}
+.cr-wrap{text-align:center;}
+.cr-av{font-size:4rem;display:block;margin-bottom:12px;
+       filter:drop-shadow(0 0 14px rgba(160,0,255,0.7));}
+.cr-nm{font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:900;letter-spacing:4px;
+       background:linear-gradient(135deg,#a000ff,#ff00cc);
+       -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+.cr-rl{font-family:'Share Tech Mono',monospace;font-size:0.62rem;
+       color:rgba(255,255,255,0.25);letter-spacing:2px;margin-bottom:14px;}
+.cr-yt{display:inline-flex;align-items:center;gap:8px;padding:9px 20px;
+       background:rgba(255,0,0,0.1);border:1px solid rgba(255,50,50,0.35);
+       border-radius:9px;color:#ff5555;font-family:'Rajdhani',sans-serif;
+       font-size:0.9rem;font-weight:700;letter-spacing:2px;margin-bottom:16px;}
+.cr-info{font-family:'Share Tech Mono',monospace;font-size:0.65rem;
+         color:rgba(255,255,255,0.22);line-height:1.9;margin-bottom:18px;}
+.btn-mc{width:100%;padding:12px;background:rgba(160,0,255,0.1);
+        border:1px solid rgba(160,0,255,0.35);border-radius:9px;
+        color:#cc66ff;font-family:'Rajdhani',sans-serif;
+        font-size:0.9rem;font-weight:700;letter-spacing:2px;cursor:pointer;}
+.btn-mc:active{transform:scale(0.97);}
+
+/* ════════════ MAIN PANEL ════════════ */
+.pw{max-width:520px;width:100%;}
+
+/* sticky nav */
+.pnav{background:rgba(5,6,15,0.97);backdrop-filter:blur(20px);
+      border-bottom:1px solid rgba(160,0,255,0.2);
+      height:56px;display:flex;align-items:center;justify-content:space-between;
+      padding:0 18px;position:sticky;top:0;z-index:50;
+      margin:-20px 0 22px;width:100%;}
+.pnav-logo{font-family:'Rajdhani',sans-serif;font-size:1.05rem;font-weight:900;
+           letter-spacing:3px;background:linear-gradient(90deg,#a000ff,#ff00cc);
+           -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.pnav-r{display:flex;align-items:center;gap:10px;}
+.uchip{background:rgba(160,0,255,0.1);border:1px solid rgba(160,0,255,0.3);
+       border-radius:6px;padding:4px 10px;font-family:'Share Tech Mono',monospace;
+       font-size:0.62rem;color:#cc66ff;max-width:120px;overflow:hidden;
+       text-overflow:ellipsis;white-space:nowrap;}
+.odot{width:7px;height:7px;border-radius:50%;background:#00ff88;animation:blk 1s infinite;}
+
+/* header */
+.phdr{text-align:center;margin-bottom:22px;}
+.phdr-sup{font-size:0.62rem;letter-spacing:5px;color:#a000ff;text-transform:uppercase;margin-bottom:8px;}
+.phdr-t{font-family:'Rajdhani',sans-serif;font-size:2.8rem;font-weight:900;letter-spacing:4px;
+        background:linear-gradient(135deg,#a000ff,#ff00cc,#6600ff);background-size:200%;
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+        animation:scan 4s linear infinite;line-height:1;margin-bottom:6px;}
+.phdr-s{font-size:0.62rem;color:rgba(255,255,255,0.22);letter-spacing:3px;}
+
+/* pills */
+.pills{display:flex;justify-content:center;gap:7px;margin-bottom:22px;flex-wrap:wrap;}
+.pill{display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:0.6rem;letter-spacing:1px;}
+.pp{background:rgba(160,0,255,0.08);border:1px solid rgba(160,0,255,0.25);color:#cc66ff;}
+.pg{background:rgba(0,255,136,0.07);border:1px solid rgba(0,255,136,0.2);color:#00ff88;}
+.pc{background:rgba(0,200,255,0.07);border:1px solid rgba(0,200,255,0.2);color:#00d4ff;}
+
+/* section title */
+.stl{font-family:'Rajdhani',sans-serif;font-size:0.75rem;font-weight:700;
+     letter-spacing:4px;color:#a000ff;text-transform:uppercase;
+     margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.stl::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(160,0,255,0.3),transparent);}
+
+/* ── AIMBOT CARD ── */
+.aim-card{background:linear-gradient(145deg,#0c0d1e,#0f1025);
+          border:1px solid rgba(160,0,255,0.22);border-radius:14px;
+          padding:18px;margin-bottom:12px;transition:border-color 0.2s;}
+.aim-card.on{border-color:rgba(0,255,136,0.4);background:linear-gradient(145deg,#0c1e10,#0f2515);}
+.aim-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.aim-left{display:flex;align-items:center;gap:10px;}
+.aim-ico{font-size:1.6rem;filter:drop-shadow(0 0 6px rgba(160,0,255,0.6));}
+.aim-nm{font-family:'Rajdhani',sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:1px;}
+.aim-ds{font-size:0.65rem;color:rgba(255,255,255,0.3);margin-top:1px;}
+.aim-lbl{font-family:'Share Tech Mono',monospace;font-size:0.62rem;
+         color:rgba(255,255,255,0.25);letter-spacing:1px;margin-bottom:8px;}
+.bones{display:flex;gap:6px;flex-wrap:wrap;}
+.bone{padding:6px 12px;border-radius:7px;border:1px solid rgba(160,0,255,0.2);
+      background:rgba(160,0,255,0.05);color:rgba(255,255,255,0.38);
+      font-family:'Rajdhani',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:1px;cursor:pointer;}
+.bone.sel{border-color:#a000ff;background:rgba(160,0,255,0.2);color:#cc66ff;}
+.bone:active{transform:scale(0.95);}
+
+/* toggle */
+.tog{width:44px;height:25px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);
+     border-radius:13px;position:relative;flex-shrink:0;pointer-events:none;transition:all 0.3s;}
+.tog.on{background:rgba(0,255,136,0.28);border-color:#00ff88;}
+.tog::after{content:'';position:absolute;width:19px;height:19px;background:#fff;border-radius:50%;
+            top:2px;left:2px;transition:left 0.28s;box-shadow:0 2px 6px rgba(0,0,0,0.5);}
+.tog.on::after{left:21px;}
+
+/* ── COMMON CARD ── */
+.card{background:linear-gradient(145deg,#0c0d1e,#0f1025);
+      border:1px solid rgba(160,0,255,0.22);border-radius:14px;padding:16px;
+      margin-bottom:12px;transition:border-color 0.2s,background 0.2s;}
+.card.on{border-color:rgba(0,255,136,0.4);background:linear-gradient(145deg,#0c1e10,#0f2515);}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.card-left{display:flex;align-items:center;gap:10px;}
+.card-ico{font-size:1.4rem;}
+.card-nm{font-family:'Rajdhani',sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:1px;}
+.card-ds{font-size:0.65rem;color:rgba(255,255,255,0.3);line-height:1.4;}
+.cstatus{font-size:0.58rem;font-weight:700;letter-spacing:1px;margin-top:8px;
+         display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;}
+.cs-off{background:rgba(160,0,255,0.08);color:rgba(160,0,255,0.5);}
+.cs-on{background:rgba(0,255,136,0.1);color:#00ff88;}
+.csdot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+.cs-on .csdot{animation:blk 1s infinite;}
+
+/* ESP GRID */
+.esp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.ecard{background:linear-gradient(145deg,#0c0d1e,#0f1025);
+       border:1px solid rgba(160,0,255,0.22);border-radius:14px;padding:14px;
+       cursor:pointer;min-height:90px;transition:all 0.2s;}
+.ecard.on{border-color:rgba(0,255,136,0.4);background:linear-gradient(145deg,#0c1e10,#0f2515);}
+.ecard:active{transform:scale(0.97);}
+.et{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.ei{font-size:1.35rem;}
+.en{font-family:'Rajdhani',sans-serif;font-size:0.88rem;font-weight:700;letter-spacing:1px;margin-bottom:3px;}
+.ed{font-size:0.63rem;color:rgba(255,255,255,0.3);line-height:1.4;}
+
+/* ESP COLOR */
+.color-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:10px;}
+.cb{width:32px;height:32px;border-radius:8px;border:2px solid transparent;cursor:pointer;transition:all 0.2s;}
+.cb.sel{border-color:#fff;transform:scale(1.18);box-shadow:0 0 10px rgba(255,255,255,0.3);}
+.cb:active{transform:scale(0.9);}
+.cnlbl{font-family:'Share Tech Mono',monospace;font-size:0.68rem;color:rgba(255,255,255,0.35);margin-left:2px;}
+
+/* PANEL FILES */
+.flist{margin-top:12px;display:none;}
+.flist.on{display:flex;flex-direction:column;gap:5px;}
+.fi{display:flex;align-items:center;gap:8px;padding:7px 11px;
+    background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;}
+.fi-ico{font-size:0.9rem;flex-shrink:0;}
+.fi-nm{font-family:'Share Tech Mono',monospace;font-size:0.67rem;color:rgba(255,255,255,0.5);flex:1;}
+.fi-sz{font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:rgba(255,255,255,0.18);}
+.fi-st{font-size:0.56rem;padding:2px 6px;border-radius:4px;letter-spacing:1px;font-weight:700;flex-shrink:0;}
+.fst-ok{background:rgba(0,255,136,0.1);color:#00ff88;}
+.fst-ld{background:rgba(255,210,0,0.1);color:#ffd200;}
+
+/* GELO */
+.gelo-img{display:none;margin-top:12px;border-radius:10px;overflow:hidden;}
+.gelo-img.on{display:block;}
+.gelo-inner{background:linear-gradient(160deg,#001020,#002040,#003060,#0060a0,#0090d0,#30c0ff,#80e8ff,#c0f8ff,#80e8ff,#30c0ff,#0090d0);
+            padding:28px 20px;text-align:center;position:relative;overflow:hidden;}
+.gelo-inner::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,0.04) 0,rgba(255,255,255,0.04) 1px,transparent 1px,transparent 10px);}
+.gelo-inner::after{content:'❄';position:absolute;font-size:8rem;color:rgba(255,255,255,0.04);
+  top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.gelo-t{font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:900;color:#fff;
+        letter-spacing:4px;text-shadow:0 0 24px rgba(0,200,255,0.9);
+        position:relative;z-index:1;margin-bottom:4px;}
+.gelo-s{font-size:0.65rem;color:rgba(255,255,255,0.5);letter-spacing:3px;position:relative;z-index:1;margin-bottom:8px;}
+.gelo-ic{font-size:1.6rem;letter-spacing:6px;position:relative;z-index:1;}
+
+/* AVISO */
+.aviso{background:rgba(255,34,68,0.07);border:1px solid rgba(255,34,68,0.28);
+       border-radius:14px;padding:16px;margin-bottom:20px;}
+.av-title{font-family:'Rajdhani',sans-serif;font-size:0.88rem;font-weight:700;
+          letter-spacing:2px;color:#ff4466;margin-bottom:10px;
+          display:flex;align-items:center;gap:6px;}
+.av-text{font-family:'Share Tech Mono',monospace;font-size:0.7rem;
+         color:rgba(255,255,255,0.45);line-height:1.9;}
+.av-text .r{color:#ff4466;font-weight:bold;}
+.av-text .y{color:#ffd200;}
+
+/* NOTIF */
+.notif{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);
+       background:#0c0d1e;border-radius:12px;padding:11px 20px;font-size:0.78rem;
+       letter-spacing:1px;z-index:9999;white-space:nowrap;opacity:0;
+       transition:all 0.35s cubic-bezier(0.16,1,0.3,1);pointer-events:none;}
+.notif.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.notif.ok{border:1px solid #00ff88;color:#00ff88;}
+.notif.err{border:1px solid #ff2244;color:#ff2244;}
+.notif.info{border:1px solid #a000ff;color:#cc66ff;}
+.notif.cy{border:1px solid #00d4ff;color:#00d4ff;}
+
+@media(max-width:360px){.esp-grid{grid-template-columns:1fr;}.bones{gap:4px;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="sc on" id="s-login">
+  <div class="lbox">
+    <div class="ltopbar"></div>
+    <div class="cor cor-tl"></div><div class="cor cor-tr"></div>
+    <div class="cor cor-bl"></div><div class="cor cor-br"></div>
+    <div class="lbox-inner">
+      <div class="lhead">
+        <span class="lico">💀</span>
+        <div class="ltitle">NCL PANEL</div>
+        <div class="lsub">SISTEMA SEGURO — ACESSO RESTRITO</div>
+      </div>
+      <div class="sec-row">
+        <div class="sbadge sb1"><span class="sbdot"></span>CRIPTOGRAFADO</div>
+        <div class="sbadge sb2"><span class="sbdot"></span>ANTI-LOG</div>
+        <div class="sbadge sb3"><span class="sbdot"></span>VPN ATIVA</div>
+        <div class="sbadge sb4"><span class="sbdot"></span>FIREWALL ON</div>
+      </div>
+      <div class="fld">
+        <label>🔑 Senha do Painel</label>
+        <input type="password" id="l-pass" placeholder="••••••••••••" autocomplete="off"/>
+      </div>
+      <div class="fld">
+        <label>👤 Seu Usuário</label>
+        <input type="text" id="l-user" placeholder="Digite seu nick..." autocomplete="off"/>
+      </div>
+      <div class="pw-hint">Senha disponível <b>apenas para ADMs autorizados</b></div>
+      <button class="btn-enter" id="btn-login">🔓 ACESSAR PAINEL</button>
+      <div class="lerr" id="lerr">⛔ ACESSO NEGADO — Senha incorreta!</div>
+      <div class="cred-link"><span id="btn-cred">📽️ Créditos do painel</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CREDITS MODAL -->
+<div class="mov" id="mov">
+  <div class="mbox">
+    <div class="mtitle">💀 CRÉDITOS</div>
+    <div class="cr-wrap">
+      <span class="cr-av">👑</span>
+      <div class="cr-nm">NCL XITER</div>
+      <div class="cr-rl">DESENVOLVEDOR • CRIADOR DO PAINEL</div>
+      <div class="cr-yt">▶ NCL XITER — YOUTUBE</div>
+      <div class="cr-info">
+        Painel criado por NCL Xiter.<br>
+        Inscreva-se no YouTube para mais conteúdo.<br>
+        Versão: v1.0 — Build 2025<br>
+        Todos os direitos reservados.
+      </div>
+    </div>
+    <button class="btn-mc" id="btn-mc">✕ FECHAR</button>
+  </div>
+</div>
+
+<!-- MAIN PANEL -->
+<div class="sc" id="s-panel">
+  <div class="pw">
+
+    <div class="pnav">
+      <div class="pnav-logo">💀 NCL PANEL</div>
+      <div class="pnav-r">
+        <div class="odot"></div>
+        <div class="uchip" id="uchip">USER</div>
+      </div>
+    </div>
+
+    <div class="phdr">
+      <div class="phdr-sup">⚡ NCL XITER — YOUTUBE ⚡</div>
+      <div class="phdr-t">NCL<br>PANEL</div>
+      <div class="phdr-s">BY NCL XITER DO YOUTUBE — v1.0</div>
+    </div>
+
+    <div class="pills">
+      <div class="pill pg"><span class="sbdot"></span>ONLINE</div>
+      <div class="pill pp">💀 NCL</div>
+      <div class="pill pc">🔐 SEGURO</div>
+    </div>
+
+    <!-- AIMBOT -->
+    <div class="stl">🎯 Aimbot</div>
+
+    <div class="aim-card" id="ac-lite">
+      <div class="aim-head">
+        <div class="aim-left">
+          <span class="aim-ico">🎯</span>
+          <div><div class="aim-nm">Aimbot Lite</div><div class="aim-ds">Auxílio suave de mira</div></div>
+        </div>
+        <div class="tog" id="t-al"></div>
+      </div>
+      <div class="aim-lbl">📌 SELECIONE ONDE GRUDAR:</div>
+      <div class="bones" id="bl">
+        <div class="bone sel" data-v="Cabeça">💀 Cabeça</div>
+        <div class="bone" data-v="Pescoço">🔵 Pescoço</div>
+        <div class="bone" data-v="Peito">🔴 Peito</div>
+        <div class="bone" data-v="Barriga">🟡 Barriga</div>
+        <div class="bone" data-v="Aleatório">🔀 Aleatório</div>
+      </div>
+    </div>
+
+    <div class="aim-card" id="ac-rage" style="margin-bottom:20px;">
+      <div class="aim-head">
+        <div class="aim-left">
+          <span class="aim-ico">🔥</span>
+          <div><div class="aim-nm">Aimbot Rage</div><div class="aim-ds">Lock total agressivo</div></div>
+        </div>
+        <div class="tog" id="t-ar"></div>
+      </div>
+      <div class="aim-lbl">📌 SELECIONE ONDE GRUDAR:</div>
+      <div class="bones" id="br">
+        <div class="bone sel" data-v="Cabeça">💀 Cabeça</div>
+        <div class="bone" data-v="Pescoço">🔵 Pescoço</div>
+        <div class="bone" data-v="Peito">🔴 Peito</div>
+        <div class="bone" data-v="Barriga">🟡 Barriga</div>
+        <div class="bone" data-v="Aleatório">🔀 Aleatório</div>
+      </div>
+    </div>
+
+    <!-- SISTEMA -->
+    <div class="stl">⚙️ Sistema</div>
+
+    <!-- ATIVAR PAINEL -->
+    <div class="card" id="c-painel">
+      <div class="card-head">
+        <div class="card-left"><span class="card-ico">📂</span><div class="card-nm">Ativar Painel</div></div>
+        <div class="tog" id="t-painel"></div>
+      </div>
+      <div class="card-ds">Carrega todos os módulos e arquivos na memória do dispositivo.</div>
+      <div class="flist" id="flist"></div>
+    </div>
+
+    <!-- ESP -->
+    <div class="stl" style="margin-top:8px;">👁️ ESP</div>
+    <div class="esp-grid">
+      <div class="ecard" id="ec-nome">
+        <div class="et"><span class="ei">📛</span><div class="tog" id="t-en"></div></div>
+        <div class="en">ESP Nome</div>
+        <div class="ed">Nick do inimigo acima do personagem.</div>
+        <div class="cstatus cs-off" id="cs-nome"><span class="csdot"></span>INATIVO</div>
+      </div>
+      <div class="ecard" id="ec-dist">
+        <div class="et"><span class="ei">📏</span><div class="tog" id="t-ed"></div></div>
+        <div class="en">ESP Distância</div>
+        <div class="ed">Metros até o inimigo em tempo real.</div>
+        <div class="cstatus cs-off" id="cs-dist"><span class="csdot"></span>INATIVO</div>
+      </div>
+      <div class="ecard" id="ec-caixa">
+        <div class="et"><span class="ei">📦</span><div class="tog" id="t-ec"></div></div>
+        <div class="en">ESP Caixa</div>
+        <div class="ed">Caixa colorida ao redor de inimigos.</div>
+        <div class="cstatus cs-off" id="cs-caixa"><span class="csdot"></span>INATIVO</div>
+      </div>
+      <div class="ecard" id="ec-bypass">
+        <div class="et"><span class="ei">🛡️</span><div class="tog" id="t-eb"></div></div>
+        <div class="en">Bypass</div>
+        <div class="ed">Proteção contra detecção do sistema.</div>
+        <div class="cstatus cs-off" id="cs-bypass"><span class="csdot"></span>INATIVO</div>
+      </div>
+    </div>
+
+    <!-- ESP COR -->
+    <div class="card" id="c-color" style="margin-bottom:20px;">
+      <div class="card-head">
+        <div class="card-left"><span class="card-ico">🎨</span><div class="card-nm">Cor do ESP</div></div>
+        <div class="cnlbl" id="cnlbl">Ciano</div>
+      </div>
+      <div class="card-ds">Selecione a cor das caixas, linhas e nomes do ESP:</div>
+      <div class="color-row">
+        <div class="cb sel" style="background:#00d4ff" data-n="Ciano"></div>
+        <div class="cb" style="background:#00ff88" data-n="Verde"></div>
+        <div class="cb" style="background:#ff2244" data-n="Vermelho"></div>
+        <div class="cb" style="background:#ffd200" data-n="Amarelo"></div>
+        <div class="cb" style="background:#a000ff" data-n="Roxo"></div>
+        <div class="cb" style="background:#ff6600" data-n="Laranja"></div>
+        <div class="cb" style="background:#ffffff" data-n="Branco"></div>
+        <div class="cb" style="background:#ff00cc" data-n="Rosa"></div>
+      </div>
+    </div>
+
+    <!-- GELO -->
+    <div class="stl">❄️ Efeitos</div>
+    <div class="card" id="c-gelo" style="margin-bottom:20px;">
+      <div class="card-head">
+        <div class="card-left"><span class="card-ico">❄️</span><div class="card-nm">Gelo Invertido</div></div>
+        <div class="tog" id="t-gelo"></div>
+      </div>
+      <div class="card-ds">Ativa o efeito exclusivo de gelo invertido do Free Fire.</div>
+      <div class="gelo-img" id="gelo-img">
+        <div class="gelo-inner">
+          <div class="gelo-t">❄ GELO INVERTIDO ❄</div>
+          <div class="gelo-s">FREE FIRE — EFEITO ATIVO</div>
+          <div class="gelo-ic">🧊❄️🧊❄️🧊</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVISO -->
+    <div class="aviso">
+      <div class="av-title">⚠️ AVISO IMPORTANTE</div>
+      <div class="av-text">
+        <span class="r">SÓ FUNCIONA COM CELULARES ESPECÍFICOS!</span><br><br>
+        Verifique compatibilidade antes de usar.<br>
+        <span class="y">SEM REEMBOLSO</span> após ativação do painel.<br>
+        Use por sua conta e risco.<br><br>
+        <span class="r">— NCL XITER / YOUTUBE</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+(function(){
+var PASS='ncl_theking';
+var users={};
+try{var s=localStorage.getItem('ncl_u');if(s)users=JSON.parse(s);}catch(e){}
+function saveU(u){users[u]=Date.now();try{localStorage.setItem('ncl_u',JSON.stringify(users));}catch(e){}}
+
+function ge(i){return document.getElementById(i);}
+var _nt;
+function notify(m,t){var n=ge('notif');n.textContent=m;n.className='notif '+t+' show';clearTimeout(_nt);_nt=setTimeout(function(){n.classList.remove('show');},2700);}
+function tap(id,fn){
+  var el=ge(id);if(!el)return;
+  var last=0;
+  function fire(e){e.preventDefault();e.stopPropagation();var now=Date.now();if(now-last<300)return;last=now;fn();}
+  el.addEventListener('touchstart',function(e){e.stopPropagation();},{passive:false});
+  el.addEventListener('touchend',fire,{passive:false});
+  el.addEventListener('click',fire);
+}
+function tapEl(el,fn){
+  var last=0;
+  function fire(e){e.preventDefault();e.stopPropagation();var now=Date.now();if(now-last<300)return;last=now;fn();}
+  el.addEventListener('touchstart',function(e){e.stopPropagation();},{passive:false});
+  el.addEventListener('touchend',fire,{passive:false});
+  el.addEventListener('click',fire);
+}
+function goTo(id){document.querySelectorAll('.sc').forEach(function(s){s.classList.remove('on');});ge(id).classList.add('on');window.scrollTo(0,0);}
+
+// LOGIN
+tap('btn-login',function(){
+  var p=ge('l-pass').value.trim(), u=ge('l-user').value.trim();
+  var err=ge('lerr');
+  if(p!==PASS){err.textContent='⛔ ACESSO NEGADO — Senha incorreta!';err.classList.add('on');ge('l-pass').value='';setTimeout(function(){err.classList.remove('on');},2200);return;}
+  if(!u){err.textContent='⚠️ Digite seu usuário!';err.classList.add('on');setTimeout(function(){err.classList.remove('on');},2000);return;}
+  saveU(u);
+  ge('uchip').textContent=u.toUpperCase().slice(0,14);
+  notify('✅ Bem-vindo, '+u+'!','ok');
+  goTo('s-panel');
+});
+
+// CREDITS
+tap('btn-cred',function(){ge('mov').classList.add('on');});
+tap('btn-mc',function(){ge('mov').classList.remove('on');});
+ge('mov').addEventListener('click',function(e){if(e.target===ge('mov'))ge('mov').classList.remove('on');});
+
+// AIMBOT BONES
+function initAim(cardId,togId,boneGroupId,label){
+  var card=ge(cardId), tog=ge(togId), bg=ge(boneGroupId);
+  var on=false;
+  var btns=bg.querySelectorAll('.bone');
+  btns.forEach(function(b){
+    tapEl(b,function(){btns.forEach(function(x){x.classList.remove('sel');});b.classList.add('sel');notify('📌 '+label+' → '+b.getAttribute('data-v'),'info');});
+  });
+  tapEl(card,function(){ on=!on; tog.classList.toggle('on',on); card.classList.toggle('on',on); notify(on?'✅ '+label+' ativado!':'❌ '+label+' desativado.',on?'ok':'err'); });
+}
+initAim('ac-lite','t-al','bl','Aimbot Lite');
+initAim('ac-rage','t-ar','br','Aimbot Rage');
+
+// PAINEL FILES
+var FILES=[
+  {ico:'📄',nm:'ncl_core.so',sz:'2.4 MB',st:'ok'},{ico:'📄',nm:'aimbot_lite.dll',sz:'1.1 MB',st:'ok'},
+  {ico:'📄',nm:'aimbot_rage.dll',sz:'1.3 MB',st:'ok'},{ico:'📄',nm:'esp_module.so',sz:'0.8 MB',st:'ok'},
+  {ico:'📄',nm:'bypass_v2.bin',sz:'0.5 MB',st:'ok'},{ico:'📄',nm:'gelo_fx.pak',sz:'3.2 MB',st:'ok'},
+  {ico:'📄',nm:'config.json',sz:'12 KB',st:'ok'},{ico:'📄',nm:'hooks_registry.dat',sz:'44 KB',st:'ld'},
+  {ico:'📄',nm:'memory_map.bin',sz:'88 KB',st:'ok'},{ico:'📄',nm:'render_patch.so',sz:'0.7 MB',st:'ok'},
+  {ico:'📄',nm:'anti_detect.lib',sz:'1.6 MB',st:'ok'},{ico:'📄',nm:'crash_handler.so',sz:'0.3 MB',st:'ok'},
+];
+var painelOn=false;
+tap('c-painel',function(){
+  painelOn=!painelOn;
+  ge('t-painel').classList.toggle('on',painelOn);
+  ge('c-painel').classList.toggle('on',painelOn);
+  var fl=ge('flist');
+  if(painelOn){
+    fl.classList.add('on');fl.innerHTML='';
+    FILES.forEach(function(f,i){
+      setTimeout(function(){
+        var d=document.createElement('div');d.className='fi';
+        d.innerHTML='<span class="fi-ico">'+f.ico+'</span><span class="fi-nm">'+f.nm+'</span><span class="fi-sz">'+f.sz+'</span><span class="fi-st fst-'+f.st+'">'+(f.st==='ok'?'✓ OK':'⟳')+'</span>';
+        fl.appendChild(d);
+      },i*70);
+    });
+    notify('📂 Painel ativado!','info');
+  } else {fl.classList.remove('on');notify('❌ Painel desativado.','err');}
+});
+
+// ESP
+var ES={nome:false,dist:false,caixa:false,bypass:false};
+var EN={nome:'ESP Nome',dist:'ESP Distância',caixa:'ESP Caixa',bypass:'Bypass'};
+var ET={nome:'t-en',dist:'t-ed',caixa:'t-ec',bypass:'t-eb'};
+var EC={nome:'ec-nome',dist:'ec-dist',caixa:'ec-caixa',bypass:'ec-bypass'};
+var ECS={nome:'cs-nome',dist:'cs-dist',caixa:'cs-caixa',bypass:'cs-bypass'};
+['nome','dist','caixa','bypass'].forEach(function(id){
+  tap(EC[id],function(){
+    ES[id]=!ES[id];
+    ge(ET[id]).classList.toggle('on',ES[id]);
+    ge(EC[id]).classList.toggle('on',ES[id]);
+    var cs=ge(ECS[id]);
+    if(ES[id]){cs.className='cstatus cs-on';cs.innerHTML='<span class="csdot"></span>ATIVO';}
+    else{cs.className='cstatus cs-off';cs.innerHTML='<span class="csdot"></span>INATIVO';}
+    notify((ES[id]?'✅ ':'❌ ')+EN[id]+(ES[id]?' ativado!':' desativado.'),ES[id]?'ok':'err');
+  });
+});
+
+// CORES
+var cbs=document.querySelectorAll('.cb');
+cbs.forEach(function(b){
+  tapEl(b,function(){cbs.forEach(function(x){x.classList.remove('sel');});b.classList.add('sel');ge('cnlbl').textContent=b.getAttribute('data-n');notify('🎨 Cor: '+b.getAttribute('data-n'),'cy');});
+});
+
+// GELO
+var geloOn=false;
+tap('c-gelo',function(){
+  geloOn=!geloOn;
+  ge('t-gelo').classList.toggle('on',geloOn);
+  ge('c-gelo').classList.toggle('on',geloOn);
+  ge('gelo-img').classList.toggle('on',geloOn);
+  notify(geloOn?'❄️ Gelo Invertido ativado!':'❄️ Gelo desativado.',geloOn?'cy':'err');
+});
+})();
+</script>
+</body>
+</html>
